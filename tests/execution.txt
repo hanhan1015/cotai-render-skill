@@ -1,0 +1,16 @@
+﻿Manual workspace SKILL.md read by the agent; no native selector used.
+Runtime: Windows / DeepSeek Harness / Python 3.12
+python scripts/render.py --model examples/input/cotai-v03-mesh.3dm --view plan --output examples/output/plan.png
+plan: 146 mesh objects, 1500x1200, examples\output\plan.png
+exit=0
+python scripts/render.py --model examples/input/cotai-v03-mesh.3dm --view axo --output examples/output/axo.png
+axo: 146 mesh objects, 1500x1200, examples\output\axo.png
+exit=0
+python scripts/render.py --model examples/input/cotai-v03-mesh.3dm --view perspective --output examples/output/perspective.png
+perspective: 146 mesh objects, 1500x1200, examples\output\perspective.png
+exit=0
+python scripts/render.py --model examples/input/missing.3dm --view plan --output examples/output/absent-test.png
+usage: render.py [-h] --model MODEL --view {plan,axo,perspective} --output
+                 OUTPUT
+render.py: error: missing input model: examples\input\missing.3dm
+exit=2; output_exists=False
