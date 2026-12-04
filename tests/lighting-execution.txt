@@ -1,0 +1,16 @@
+﻿2026-12-04 Asia/Shanghai | DeepSeek Harness / Windows / Python 3.12
+Execution method: Agent explicitly read .agents/skills/cotai-massing-render/SKILL.md (R2) then used the PowerShell tool to launch the Python renderer. No native skill selector.
+Skill SHA256: FE1170126C20889C4BBB29443C30BB8B91A4D87C5312A83394527757854019AB
+Renderer SHA256: 41016910E23AAE6D8CD6163A665FEA7E08881597A382058B64A75FF03F9D5FF3
+Input SHA256: CED5EF790C813C210481CB38D4210CCA7E0EBF1AFDFFD7918EF91988D96F075B
+python scripts/render_lighting.py --model examples/input/cotai-v03-mesh.3dm --lighting daylight --output examples/output/r2-daylight.png
+lighting=daylight; meshes=146; size=2200x1450; geometry_projection_sha256=01bc5d3faffc89c9dbd6bf0563528ca347930a7b1eae6f7c68aecbb4976024c9; output=examples/output/r2-daylight.png
+exit=0
+python scripts/render_lighting.py --model examples/input/cotai-v03-mesh.3dm --lighting late-afternoon --output examples/output/r2-late-afternoon.png
+lighting=late-afternoon; meshes=146; size=2200x1450; geometry_projection_sha256=01bc5d3faffc89c9dbd6bf0563528ca347930a7b1eae6f7c68aecbb4976024c9; output=examples/output/r2-late-afternoon.png
+exit=0
+python scripts/render_lighting.py --model examples/input/absent-r2.3dm --lighting daylight --output examples/output/r2-invalid.png
+usage: render_lighting.py [-h] --model MODEL --lighting
+                          {daylight,late-afternoon} --output OUTPUT
+render_lighting.py: error: missing input model: examples\input\absent-r2.3dm
+exit=2; output_exists=False

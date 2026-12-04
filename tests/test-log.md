@@ -1,5 +1,19 @@
 # 出图测试记录
 
+## R2｜固定机位光照对照（2026-12-04，Asia/Shanghai）
+
+环境：Windows / DeepSeek Harness / Python 3.12。代理先读取 R2 Skill 文件，再用 PowerShell 实际发起 Python 渲染，不是平台原生 Skill 选择器调用。完整命令、返回、版本哈希与路径见 [R2 执行记录](lighting-execution.txt)。
+
+| 测试 | 条件及预期 | 实际结果 | 判定 |
+|---|---|---|---|
+| T1 正常 | v03 网格 + `daylight`；生成能打开的 PNG | [日光图](../examples/output/r2-daylight.png) 2200×1450，连廊、两处坡顶和分格立面可辨。退出码 0。 | 通过 |
+| T2 变化 | 同一输入，仅把照明预设切换为 `late-afternoon`；图像应变化，几何投影应相同 | [午后暖光图](../examples/output/r2-late-afternoon.png) 2200×1450。光色转暖、阴影变长并偏向画面左侧；建筑位置和连廊一致，两个几何投影 SHA-256 完全相同。退出码 0。 | 通过 |
+| T3 缺项 | 给工具不存在的网格文件；应明确拒绝且不生成文件 | 工具报告 `missing input model`，退出码 2，没有创建 PNG。 | 通过 |
+
+修订：初版侧重体量和彩色分析视图。R2 加入方向光、遮挡阴影和固定机位投影校验；原模型没有改动。两张都是高位透视，属于**两次渲染，不是两种图种**。图中不加人物；光照仅为表现设定，不作实测日照结论。
+
+## 进度版｜原视图测试
+
 - 日期：2026-11-25（Asia/Shanghai）。
 - 版本：v03 网格样例；Skill 本地初版；尚未发布，暂无提交 SHA。
 - 环境：Windows / DeepSeek Harness / Python 3.12。Agent 显式读取仓库内 Skill 源文件后，通过 shell 执行实际脚本；未使用 Codex 或原生 Skill 选择器。
