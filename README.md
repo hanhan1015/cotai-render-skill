@@ -1,25 +1,24 @@
-# 澳门威尼斯人建筑群｜出图 Skill
+# 澳门威尼斯人建筑群｜固定机位光照渲染
 
-`cotai-massing-render` 从同一 Rhino 三维网格场景输出屋顶俯视平面、平行轴测和高位透视，表现建筑排布与跨连贯公路连廊。
+`cotai-massing-render`（R2）从 Rhino v03 派生网格渲染同一高位透视的日光与午后暖光。只改变照明参数；模型、视角、构图及基础配色相同。本项目不加人物。
 
-- [Skill 规则](.agents/skills/cotai-massing-render/SKILL.md)
-- [可复测输入](examples/input/cotai-v03-mesh.3dm)
-- 输出：[屋顶俯视平面](examples/output/plan.png) · [轴测](examples/output/axo.png) · [高位透视](examples/output/perspective.png)
-- [测试记录](tests/test-log.md) · [执行命令与结果](tests/execution.txt)
+- [Skill 规则](.agents/skills/cotai-massing-render/SKILL.md) · [复测输入](examples/input/cotai-v03-mesh.3dm)
+- 正式光照对照：[日光](examples/output/r2-daylight.png) · [午后暖光](examples/output/r2-late-afternoon.png)
+- [测试记录](tests/test-log.md) · [R2 实际命令及返回](tests/lighting-execution.txt)
+- 进度版分析图：[屋顶俯视](examples/output/plan.png) · [轴测](examples/output/axo.png) · [透视](examples/output/perspective.png) · [旧版命令](tests/execution.txt)
 
-## 运行方法
+## 复跑
 
-已验证环境：Windows、Python 3.12、rhino3dm 8.35.0、NumPy 2.3.5、Pillow 12.3.0。安装依赖后，出图可离线运行；不需启动 Rhino GUI 或使用图像 API。
+验证环境：Windows、Python 3.12、rhino3dm 8.35.0、NumPy 2.3.5、Pillow 12.3.0。安装依赖后可离线运行，不需 Rhino GUI、Codex 或图像 API。以项目根目录为当前目录：
 
-```shell
+```sh
 python -m pip install rhino3dm==8.35.0 numpy==2.3.5 Pillow==12.3.0
-python scripts/render.py --model examples/input/cotai-v03-mesh.3dm --view axo --output examples/output/axo-retest.png
+python scripts/render_lighting.py --model examples/input/cotai-v03-mesh.3dm --lighting daylight --output examples/output/retest-daylight.png
+python scripts/render_lighting.py --model examples/input/cotai-v03-mesh.3dm --lighting late-afternoon --output examples/output/retest-late-afternoon.png
 ```
 
-要用 Agent 复测：打开项目，显式选择 `cotai-massing-render`；如果平台没有技能选择器，明确要求代理先读取上方 Skill 源文件，再遵照规则实际执行。不得把后一个办法记为平台原生技能调用。已交付图片不覆盖；每次复测用新输出路径。
+在 DeepSeek Harness 中复跑时，把项目目录打开为工作目录，并明确要求代理先读取上面的 Skill 文件、再实际执行渲染命令、打开 PNG 并报告结果。原执行记录使用的是「代理读取 Skill 后实际执行」，不是平台原生 Skill 选择器调用。复跑使用新文件名。
 
 ## 来源和限制
 
-场景来自本人 Rhino 课程建筑群模型的 v03 派生网格。原始航拍及外部影像未打包。细化参考 [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer)；体量、立面节奏、屋顶与连廊为近似表现，不是测绘。俯视图是可见网格投影，不能替代完整的地面总平面。本项目聚焦建筑排布与连接关系，不包括人物及经核实的地面通行面。
-
-本项目的实际运行证据来自 DeepSeek Harness：代理读取仓库中的 Skill 文件并执行本地出图脚本。未使用 Codex，也未使用平台原生 Skill 选择器。
+场景源自课程 Rhino 建筑群模型的 v03 网格；未打包原始航拍或外部影像。细化参考 [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer)。这是本地脚本计算的三维渲染，并非 Rhino 原生渲染器或实景摄影；色彩、建筑细节、连廊尺寸和光照为表现设定，不作为测绘或日照实测数据。旧版俯视只表达可见屋顶，不是完整地面总平面。
