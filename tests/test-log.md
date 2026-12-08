@@ -1,5 +1,17 @@
 # 出图测试记录
 
+## R3｜材质与日间／黄昏对照（2026-12-08）
+
+DeepSeek Harness 代理按项目内 Skill 规则，用 PowerShell 实际执行 Python 渲染脚本，未使用原生 Skill 选择器。命令、退出码和版本哈希见 [R3 执行记录](r3-execution.txt)。
+
+| 测试 | 实际结果 |
+|---|---|
+| T1 正常｜日间 | [日间图](../examples/output/r3-daylight.png) 可打开，2200×1450。可见立面分格、铺装、原屋顶与连廊。退出码 0。 |
+| T2 变化｜黄昏 | [黄昏图](../examples/output/r3-late-afternoon.png) 同尺寸。阴影方向、整体色温和局部窗灯变化。两次几何投影 SHA-256 相同；输入文件未变。退出码 0。 |
+| T3 缺项｜不存在的模型 | 明确返回 `missing input model`，退出码 2，未创建 PNG。 |
+
+R3 修订：从 R2 的素面体量增加示意表面材质和窗灯；不复制参考图建筑、景观或人物。下面保留 R2 的历史记录，要复跑旧算法，请检出提交 `698539c`，而非使用 R3 脚本复跑 R2。
+
 ## R2｜固定机位光照对照（2026-12-04，Asia/Shanghai）
 
 环境：Windows / DeepSeek Harness / Python 3.12。代理先读取 R2 Skill 文件，再用 PowerShell 实际发起 Python 渲染，不是平台原生 Skill 选择器调用。完整命令、返回、版本哈希与路径见 [R2 执行记录](lighting-execution.txt)。
