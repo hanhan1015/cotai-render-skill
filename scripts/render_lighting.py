@@ -82,11 +82,35 @@ for y0 in range(0,H,64):
         lx=np.clip(sx+dx,0,L-1); ly=np.clip(sy+dy,0,L-1)
         vis+=(proj[:,:,2]+.037+.035*(1-cos)>=shadow[ly,lx])
     vis/=9
-    daylight=(.77 if is_day else .64)+(.24 if is_day else .37)*cos*vis
-    daylight[~mesh]=(.88 if is_day else .78)+(.12 if is_day else .15)*vis[~mesh]
-    lighting=daylight[...,None]*(ambient+(sun-ambient)*(cos*vis)[...,None])
-    floor=np.array([247.,243.,234.]); colors=np.where(mesh[...,None],rgb[y0:y1],floor)
-    canvas[y0:y1]=np.clip(colors*lighting,0,255).astype(np.uint8)
+    X,Y,Z=np.moveaxis(pos,-1,0)
+    base=rgb[y0:y1].astype(np.float32)
+    noise=lambda a,b: (np.sin(a*127.1+b*311.7)*43758.5453)%1.
+    grain=3.5*np.sin(55*X+1.7*np.sin(39*Y))+5.*(noise(np.floor(420*X),np.floor(420*Y))-.5)
+    base+=grain[...,None]*.65
+    wall=mesh & (abs(n[:,:,2])<.2) & (base[:,:,0]>base[:,:,2]+20) & (base[:,:,0]>165) & (Z>.16)
+    along=np.where(abs(n[:,:,0])>abs(n[:,:,1]),Y,X)
+    row=np.floor((Z-.16)/.235); col=np.floor(along/.245)
+    unit=((Z-.16)/.235)%1; bay=(along/.245)%1
+    panes=wall & (unit>.25) & (unit<.80) & (bay>.17) & (bay<.80)
+    rails=wall & (unit>.88)
+    reflection=.92+.12*np.sin(Z*4)+.12*(noise(row,col)-.5)
+    base[panes]=np.array([85,111,125])*reflection[panes,None]
+    base[rails]=np.array([225,218,200])
+    px=(X/.44)%1; py=(Y/.33)%1
+    joint=(np.minimum(px,1-px)<.024)|(np.minimum(py,1-py)<.029)
+    pavement=(np.abs(X-center[0])<11.3)&(np.abs(Y-center[1])<10.55)
+    tile=(noise(np.floor(X/.44),np.floor(Y/.33))-.5)*14
+    floor=np.array([237.,233.,220.])+((tile-grain*.5-15*joint)*pavement)[...,None]
+    near=np.clip(1-((xx-W*.5)/(W*.72))**2-((yy-H*.49)/(H*.82))**2,.38,1.)
+    backdrop=np.array([187,211,226] if is_day else [119,104,133]); floor=floor*near[...,None]+backdrop*(1-near[...,None]);
+    light_amount=(.59 if is_day else .37)+(.43 if is_day else .69)*cos*vis
+    light_amount[~mesh]=(.73 if is_day else .50)+(.27 if is_day else .44)*vis[~mesh]
+    lighting=light_amount[...,None]*(ambient+(sun-ambient)*(cos*vis)[...,None])
+    result=np.where(mesh[...,None],base,floor)*lighting
+    if not is_day:
+        warm=panes & (noise(row,col+np.floor(np.where(abs(n[:,:,0])>abs(n[:,:,1]),X,Y)*11))>.75)
+        result[warm]+=np.array([152.,91.,35.])*(.63+.37*noise(row[warm],col[warm]))[:,None]
+    canvas[y0:y1]=np.clip(result,0,255).astype(np.uint8)
 mask=np.isfinite(depth)
 if mask.sum()<150000: raise RuntimeError('rendered scene is empty or incomplete')
 projection=hashlib.sha256(depth[mask].tobytes()+np.packbits(mask).tobytes()).hexdigest()
